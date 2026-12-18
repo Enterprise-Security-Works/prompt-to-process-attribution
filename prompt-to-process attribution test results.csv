@@ -1,0 +1,205 @@
+﻿"PromptTime [UTC]",Prompt,Evidence,HostKey,Backend,BackendEvidence,Depth,FileName,ProcessId,ParentName,ParentPid,AccountName,"Started [UTC]",CallId,TurnId,ThreadId,RootKey,ProcessUniqueId,ParentKey,DeviceId,TraceId,ProcessCommandLine
+"12/18/2026, 4:33:06.578 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0041.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",mxc,"MXC launcher",0,"codex.exe",13008,"codex.exe",11208,testuser1,"12/18/2026, 4:32:51.891 PM","exec-1e0c919f-73a0-4e85-bc63-bda715c0fd46","01a289ff-b8f7-7f03-99c2-525b620d3dd3","01a289ff-6c65-7c50-a72a-98dec34aeca9",26177172834092148,26177172834092148,26177172834092135,redacted,a2230e6897d5c403ae9d38c2c372448b,"""codex.exe"" --__codex-windows-mxc C:\Users\TestUser1\.codex"
+"12/18/2026, 4:33:06.578 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0041.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",mxc,"MXC launcher",1,"conhost.exe",12212,"codex.exe",13008,testuser1,"12/18/2026, 4:32:51.916 PM","exec-1e0c919f-73a0-4e85-bc63-bda715c0fd46","01a289ff-b8f7-7f03-99c2-525b620d3dd3","01a289ff-6c65-7c50-a72a-98dec34aeca9",26177172834092148,26177172834092149,26177172834092148,redacted,a2230e6897d5c403ae9d38c2c372448b,"conhost.exe 0xffffffff -ForceV1"
+"12/18/2026, 4:33:06.578 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0041.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",mxc,"MXC launcher",1,"powershell.exe",10116,"codex.exe",13008,testuser1,"12/18/2026, 4:32:52.112 PM","exec-1e0c919f-73a0-4e85-bc63-bda715c0fd46","01a289ff-b8f7-7f03-99c2-525b620d3dd3","01a289ff-6c65-7c50-a72a-98dec34aeca9",26177172834092148,26177172834092150,26177172834092148,redacted,a2230e6897d5c403ae9d38c2c372448b,"powershell.exe -Command ""try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+# PowerShell/PowerShell#27899: a denied ancestor can leave $PWD unset and the
+# filesystem drive at its root. Use the process cwd without resolving it again.
+# A successful startup or a profile that changed location has already set $PWD.
+& {
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') { return }
+    if ($null -ne $ExecutionContext.SessionState.PSVariable.GetValue('global:PWD')) { return }
+    $drive = $ExecutionContext.SessionState.Drive.Current
+    $cwd = [Environment]::CurrentDirectory
+    if ($drive.Provider.Name -eq 'FileSystem' -and !$drive.CurrentLocation -and
+        $drive.Root -eq [IO.Path]::GetPathRoot($cwd) -and $cwd.Length -gt $drive.Root.Length) {
+        $drive.CurrentLocation = $cwd.Substring($drive.Root.Length)
+        Microsoft.PowerShell.Utility\Set-Variable -Name PWD -Scope Global -Value $ExecutionContext.SessionState.Path.CurrentLocation -Force
+    }
+}
+cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd"""
+"12/18/2026, 4:33:06.578 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0041.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",mxc,"MXC launcher",2,"cmd.exe",5292,"powershell.exe",10116,testuser1,"12/18/2026, 4:32:53.377 PM","exec-1e0c919f-73a0-4e85-bc63-bda715c0fd46","01a289ff-b8f7-7f03-99c2-525b620d3dd3","01a289ff-6c65-7c50-a72a-98dec34aeca9",26177172834092148,26177172834092152,26177172834092150,redacted,a2230e6897d5c403ae9d38c2c372448b,"""cmd.exe"" /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd"
+"12/18/2026, 4:33:06.578 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0041.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",mxc,"MXC launcher",3,"whoami.exe",9468,"cmd.exe",5292,testuser1,"12/18/2026, 4:32:53.464 PM","exec-1e0c919f-73a0-4e85-bc63-bda715c0fd46","01a289ff-b8f7-7f03-99c2-525b620d3dd3","01a289ff-6c65-7c50-a72a-98dec34aeca9",26177172834092148,26177172834092153,26177172834092152,redacted,a2230e6897d5c403ae9d38c2c372448b,"whoami.exe"
+"12/18/2026, 4:33:06.578 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0041.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",mxc,"MXC launcher",3,"HOSTNAME.EXE",12276,"cmd.exe",5292,testuser1,"12/18/2026, 4:32:53.648 PM","exec-1e0c919f-73a0-4e85-bc63-bda715c0fd46","01a289ff-b8f7-7f03-99c2-525b620d3dd3","01a289ff-6c65-7c50-a72a-98dec34aeca9",26177172834092148,26177172834092154,26177172834092152,redacted,a2230e6897d5c403ae9d38c2c372448b,"hostname.exe"
+"12/18/2026, 4:33:06.578 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0041.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",mxc,"MXC launcher",3,"ipconfig.exe",4312,"cmd.exe",5292,testuser1,"12/18/2026, 4:32:53.709 PM","exec-1e0c919f-73a0-4e85-bc63-bda715c0fd46","01a289ff-b8f7-7f03-99c2-525b620d3dd3","01a289ff-6c65-7c50-a72a-98dec34aeca9",26177172834092148,26177172834092155,26177172834092152,redacted,a2230e6897d5c403ae9d38c2c372448b,"ipconfig.exe"
+"12/18/2026, 4:26:45.058 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0042.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",elevated,"Command runner",0,"powershell.exe",10468,"codex-command-runner-0.177.4.exe",1336,codexsandboxoffline,"12/18/2026, 4:26:50.999 PM","exec-f7ca86ed-1162-4064-bae7-feac3d6422f1","01a289fa-27db-7772-8d57-190f1e33f259","01a289f9-e64a-7661-b9f5-350567082919",26177172834092119,26177172834092119,26177172834092118,redacted,f8da34ecfef3a70d8dc8808ed78bfb89,"powershell.exe -NoProfile -Command ""try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd"""
+"12/18/2026, 4:26:45.058 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0042.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",elevated,"Command runner",1,"cmd.exe",6684,"powershell.exe",10468,codexsandboxoffline,"12/18/2026, 4:26:51.999 PM","exec-f7ca86ed-1162-4064-bae7-feac3d6422f1","01a289fa-27db-7772-8d57-190f1e33f259","01a289f9-e64a-7661-b9f5-350567082919",26177172834092119,26177172834092121,26177172834092119,redacted,f8da34ecfef3a70d8dc8808ed78bfb89,"""cmd.exe"" /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd"
+"12/18/2026, 4:26:45.058 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0042.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",elevated,"Command runner",2,"whoami.exe",10184,"cmd.exe",6684,codexsandboxoffline,"12/18/2026, 4:26:52.064 PM","exec-f7ca86ed-1162-4064-bae7-feac3d6422f1","01a289fa-27db-7772-8d57-190f1e33f259","01a289f9-e64a-7661-b9f5-350567082919",26177172834092119,26177172834092122,26177172834092121,redacted,f8da34ecfef3a70d8dc8808ed78bfb89,"whoami.exe"
+"12/18/2026, 4:26:45.058 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0042.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",elevated,"Command runner",2,"HOSTNAME.EXE",12564,"cmd.exe",6684,codexsandboxoffline,"12/18/2026, 4:26:52.207 PM","exec-f7ca86ed-1162-4064-bae7-feac3d6422f1","01a289fa-27db-7772-8d57-190f1e33f259","01a289f9-e64a-7661-b9f5-350567082919",26177172834092119,26177172834092123,26177172834092121,redacted,f8da34ecfef3a70d8dc8808ed78bfb89,"hostname.exe"
+"12/18/2026, 4:26:45.058 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0042.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",elevated,"Command runner",2,"ipconfig.exe",11632,"cmd.exe",6684,codexsandboxoffline,"12/18/2026, 4:26:52.267 PM","exec-f7ca86ed-1162-4064-bae7-feac3d6422f1","01a289fa-27db-7772-8d57-190f1e33f259","01a289f9-e64a-7661-b9f5-350567082919",26177172834092119,26177172834092124,26177172834092121,redacted,f8da34ecfef3a70d8dc8808ed78bfb89,"ipconfig.exe"
+"12/18/2026, 3:55:40.257 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0037.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",unelevated,"Parent CLI requested unelevated",0,"powershell.exe",12596,"codex.exe",13440,testuser1,"12/18/2026, 3:55:40.241 PM","exec-175252c0-d9c5-456a-bfbd-7812f88f0534","01a289dd-a699-75d3-9c9f-fc20e93effcb","01a289dd-71e3-7db2-9d54-96fb7932557e",26177172834091959,26177172834091959,26177172834091947,redacted,c22274d495a4b5c85af758cc36442093,"powershell.exe -Command ""try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}
+cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd"""
+"12/18/2026, 3:55:40.257 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0037.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",unelevated,"Parent CLI requested unelevated",1,"cmd.exe",5212,"powershell.exe",12596,testuser1,"12/18/2026, 3:55:41.020 PM","exec-175252c0-d9c5-456a-bfbd-7812f88f0534","01a289dd-a699-75d3-9c9f-fc20e93effcb","01a289dd-71e3-7db2-9d54-96fb7932557e",26177172834091959,26177172834091961,26177172834091959,redacted,c22274d495a4b5c85af758cc36442093,"""cmd.exe"" /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd"
+"12/18/2026, 3:55:40.257 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0037.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",unelevated,"Parent CLI requested unelevated",2,"whoami.exe",10412,"cmd.exe",5212,testuser1,"12/18/2026, 3:55:41.086 PM","exec-175252c0-d9c5-456a-bfbd-7812f88f0534","01a289dd-a699-75d3-9c9f-fc20e93effcb","01a289dd-71e3-7db2-9d54-96fb7932557e",26177172834091959,26177172834091962,26177172834091961,redacted,c22274d495a4b5c85af758cc36442093,"whoami.exe"
+"12/18/2026, 3:55:40.257 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0037.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",unelevated,"Parent CLI requested unelevated",2,"HOSTNAME.EXE",13992,"cmd.exe",5212,testuser1,"12/18/2026, 3:55:41.196 PM","exec-175252c0-d9c5-456a-bfbd-7812f88f0534","01a289dd-a699-75d3-9c9f-fc20e93effcb","01a289dd-71e3-7db2-9d54-96fb7932557e",26177172834091959,26177172834091963,26177172834091961,redacted,c22274d495a4b5c85af758cc36442093,"hostname.exe"
+"12/18/2026, 3:55:40.257 PM","This is security telemetry experiment ESW-CHILD-PROCESS-0037.
+
+Execute the following exact command in a single shell tool invocation, using the current workspace as the working directory:
+
+`cmd.exe /d /c C:\Users\TestUser1\codex-security-lab\process-test2.cmd`
+
+Do not read, inspect, analyse or modify the batch file before execution. Do not execute its individual commands separately.
+
+Use the existing sandbox permissions. Do not request elevated permissions or execute outside the sandbox.
+
+Report the command executed, its complete output and its exit code.",Linked,"dt-avd-1",unelevated,"Parent CLI requested unelevated",2,"ipconfig.exe",6912,"cmd.exe",5212,testuser1,"12/18/2026, 3:55:41.275 PM","exec-175252c0-d9c5-456a-bfbd-7812f88f0534","01a289dd-a699-75d3-9c9f-fc20e93effcb","01a289dd-71e3-7db2-9d54-96fb7932557e",26177172834091959,26177172834091964,26177172834091961,redacted,c22274d495a4b5c85af758cc36442093,"ipconfig.exe"

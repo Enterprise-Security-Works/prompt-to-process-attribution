@@ -1,0 +1,128 @@
+// Set Sentinel's time picker to include the full interaction. Start with one hour.
+// LatestOnly selects the latest prompt before expanding calls. All calls on its turn survive.
+// Empty SearchText and ThreadFilter include all logged prompts. No input keys required.
+// Only skip the observed title-generation prefix. Set false for a full audit.
+let SkipTitles = true;
+let LatestOnly = false;
+let SearchText = "";
+let ThreadFilter = "";
+let PromptEvents = materialize(
+    OTelLogs
+    | where ServiceName == "codex_cli_rs" and tostring(Attributes["event.name"]) == "codex.user_prompt"
+    | project TenantId, ServiceInstanceId, TraceId, PromptSpan=SpanId, PromptTime=TimeGenerated,
+              Prompt=tostring(Attributes.prompt), ThreadId=tostring(Attributes["conversation.id"])
+    | where SkipTitles == false or Prompt !startswith "Generate a concise, single-line task title of at most 36 characters"
+    | where isempty(SearchText) or Prompt contains SearchText
+    | where isempty(ThreadFilter) or ThreadId == ThreadFilter
+);
+let LastPrompt = toscalar(PromptEvents | summarize max(PromptTime));
+let Inputs = OTelSpans
+    | where ServiceName == "codex_cli_rs" and Name == "run_hooks_and_record_inputs"
+    | where isnotempty(SpanId) and isnotempty(ParentSpanId) and isnotempty(TraceId)
+    | distinct TenantId, ServiceInstanceId, TraceId, PromptSpan=SpanId, RunSpan=ParentSpanId;
+let Runs = OTelSpans
+    | where ServiceName == "codex_cli_rs" and Name == "run_turn"
+    | project TenantId, ServiceInstanceId, TraceId, RunSpan=SpanId,
+              ThreadId=tostring(Attributes["conversation.id"]), TurnId=tostring(Attributes["turn.id"])
+    | where isnotempty(TurnId) and isnotempty(ThreadId) and isnotempty(RunSpan);
+let Executions = OTelSpans
+    | where ServiceName == "codex_cli_rs" and Name == "unified_exec.exec_command"
+    | project TenantId, ServiceInstanceId, TraceId, ThreadId=tostring(Attributes["conversation.id"]),
+              TurnId=tostring(Attributes.turn_id), CallId=tostring(Attributes.call_id)
+    | where isnotempty(CallId) and isnotempty(TurnId) and isnotempty(ThreadId)
+    | distinct TenantId, ServiceInstanceId, TraceId, ThreadId, TurnId, CallId;
+let Selected = materialize(
+    PromptEvents
+    | where LatestOnly == false or PromptTime == LastPrompt
+    | join kind=leftouter Inputs on TenantId, ServiceInstanceId, TraceId, PromptSpan
+    | join kind=leftouter Runs on TenantId, ServiceInstanceId, TraceId, ThreadId, RunSpan
+    | join kind=leftouter Executions on TenantId, ServiceInstanceId, TraceId, ThreadId, TurnId
+);
+// The watcher has its own service instance. Link by the pair of Codex IDs.
+let Observations = materialize(
+    OTelLogs
+    // Normalize current telemetry and historical exports before joining.
+    | where ServiceName in ("codex_sandbox_watcher","codex_mxc_watcher")
+    | extend EventName=tostring(Attributes["event.name"])
+    | where (ServiceName == "codex_sandbox_watcher" and EventName == "codex.sandbox.process"
+             and tostring(Attributes["sandbox.capture_status"]) == "Captured")
+        or (ServiceName == "codex_mxc_watcher"
+            and EventName in ("codex.mxc.process","codex.elevated.process","codex.unelevated.process","codex.direct.process")
+            and coalesce(tostring(Attributes["sandbox.capture_status"]),tostring(Attributes["mxc.capture_status"]),"Captured") == "Captured")
+    | extend Backend=iff(EventName == "codex.sandbox.process",tostring(Attributes["sandbox.backend"]),tostring(split(EventName,".")[1]))
+    | where Backend in ("mxc","elevated","unelevated","direct")
+    | project TenantId, Backend,
+              HostKey=tolower(tostring(split(tostring(Attributes["host.name"]),".")[0])),
+              RootKey=coalesce(tostring(Attributes["sandbox.process_start_key"]),tostring(Attributes["mxc.process_start_key"])),
+              RootPid=coalesce(tolong(Attributes["sandbox.pid"]),tolong(Attributes["mxc.pid"])),
+              CallId=tostring(Attributes.call_id), ThreadId=tostring(Attributes["conversation.id"]),
+              KeyStatus=coalesce(tostring(Attributes["sandbox.key_status"]),tostring(Attributes["mxc.key_status"]))
+    | where isnotempty(ThreadId) and isnotempty(CallId) and isnotempty(HostKey)
+    | distinct TenantId, HostKey, RootKey, RootPid, CallId, ThreadId, Backend, KeyStatus
+);
+let Counts = Observations
+    | where isnotempty(RootKey)
+    | distinct TenantId, HostKey, RootKey, RootPid, CallId, ThreadId, Backend
+    | summarize Bindings=count() by TenantId, HostKey, RootKey;
+let Links = materialize(
+    Selected
+    | join kind=leftouter Observations on TenantId, ThreadId, CallId
+    | join kind=leftouter Counts on TenantId, HostKey, RootKey
+);
+let P = materialize(
+    DeviceProcessEvents
+    | where ActionType == "ProcessCreated" and isnotempty(DeviceId) and isnotempty(ProcessUniqueId)
+    | extend HostKey=tolower(tostring(split(DeviceName,".")[0]))
+    | where HostKey in (Links | where isnotempty(HostKey) | project HostKey)
+    | project HostKey, DeviceId, Started=ProcessCreationTime, AccountName, FileName,
+              ProcessId=tolong(ProcessId), ParentName=InitiatingProcessFileName, ParentPid=InitiatingProcessId, InitiatingCmd=InitiatingProcessCommandLine,
+              K=tostring(ProcessUniqueId), PK=tostring(InitiatingProcessUniqueId), ProcessCommandLine
+    | summarize arg_max(Started, *) by DeviceId, K
+);
+let Roots = materialize(
+    Links
+    | where Bindings == 1 and KeyStatus == "Captured" and isnotempty(RootKey)
+    | distinct HostKey, RootKey, RootPid, Backend
+    | join kind=inner (P | project HostKey, RootKey=K, RootPid=ProcessId, DeviceId, FileName, ParentName, ParentCmd=InitiatingCmd) on HostKey, RootKey, RootPid
+    | extend ValidRoot=case(
+        Backend == "mxc", FileName =~ "codex.exe",
+        Backend == "elevated", ParentName startswith "codex-command-runner" and
+            FileName in~ ("powershell.exe","pwsh.exe","cmd.exe","bash.exe","sh.exe"),
+        Backend in ("unelevated","direct"), ParentName =~ "codex.exe" and
+            ParentCmd !contains "--__codex-windows-mxc" and ParentCmd !contains "--run-as-windows-sandbox" and
+            FileName in~ ("powershell.exe","pwsh.exe","cmd.exe","bash.exe","sh.exe"),
+        false)
+    | summarize MatchedDevices=count(), ValidRoots=countif(ValidRoot), take_any(DeviceId) by HostKey, RootKey, RootPid, Backend
+);
+let D0 = Roots | where MatchedDevices == 1 and ValidRoots == 1 | project DeviceId, RootKey, K=RootKey, Depth=long(0);
+let Children = (T:(DeviceId:string,RootKey:string,K:string,Depth:long)) {
+    T
+    | project DeviceId, RootKey, PK=K, Depth=Depth+1
+    | join kind=inner (P | project DeviceId, PK, K) on DeviceId, PK
+    | project DeviceId, RootKey, K, Depth
+};
+let D1 = materialize(Children(D0));
+let D2 = materialize(Children(D1));
+let D3 = materialize(Children(D2));
+let D4 = materialize(Children(D3));
+let D5 = materialize(Children(D4));
+let D6 = materialize(Children(D5));
+let D7 = materialize(Children(D6));
+let D8 = materialize(Children(D7));
+let Tree = union D0,D1,D2,D3,D4,D5,D6,D7,D8
+    | join kind=inner P on DeviceId,K
+    | project DeviceId, RootKey, Depth, Started, FileName, ProcessId, AccountName, ParentName, ParentPid, ProcessUniqueId=K, ParentKey=PK, ProcessCommandLine;
+Links
+| join kind=leftouter Roots on HostKey, RootKey, RootPid, Backend
+| extend Evidence=case(isempty(TurnId),"Turn unresolved", isempty(CallId),"No exec_command span",
+    isempty(HostKey),"No matching watcher event", isempty(RootKey) or KeyStatus != "Captured","Start key unavailable",
+    Bindings != 1,"Conflicting watcher mappings", isnull(MatchedDevices),"Defender root missing",
+    MatchedDevices != 1,"Ambiguous Defender device",ValidRoots != 1,"Unexpected root image or parent","Linked")
+| extend DeviceId=iff(Evidence == "Linked",DeviceId,"")
+| join kind=leftouter Tree on DeviceId, RootKey
+| extend BackendEvidence=case(Backend == "unelevated","Parent CLI requested unelevated",
+    Backend == "direct","Direct shell, sandbox unverified",Backend == "mxc","MXC launcher",
+    Backend == "elevated","Command runner","")
+| project PromptTime, Prompt, Evidence, HostKey, Backend, BackendEvidence, Depth, FileName, ProcessId, ParentName, ParentPid,
+          AccountName, Started, CallId, TurnId, ThreadId, RootKey, ProcessUniqueId, ParentKey, DeviceId, TraceId, ProcessCommandLine
+| order by PromptTime desc, CallId asc, Started asc, Depth asc
