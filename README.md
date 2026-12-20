@@ -1,5 +1,7 @@
 # Prompt-to-Process Attribution for OpenAI Codex
 
+[![Upstream feature request](https://img.shields.io/github/issues/detail/state/openai/codex/69612?label=Upstream%20feature%20request)](https://github.com/openai/codex/issues/69612)
+
 Codex OpenTelemetry and Codex hooks match user prompts to tool and command line executions but not to process IDs nor entire process trees. One approach to bridging this gap is to correlate tool calls and command lines with process creation events collected by an EDR platform, using timestamps and command-line similarity. This introduces ambiguity, especially when multiple agents execute identical commands concurrently.
 
 On 8 October 2026, OpenAI merged [PR #52119](https://github.com/openai/codex/pull/52119), exposing the originating shell tool call identifier through the `CODEX_TOOL_CALL_ID` environment variable. 
@@ -177,3 +179,16 @@ protocol = "binary"
 * The [Watch-CodexSandbox.ps1](Watch-CodexSandbox.ps1) PowerShell proof-of-concept process telemetry collector that reads the `CODEX_TOOL_CALL_ID` and `CODEX_THREAD_ID` environment variables off processes, along with the process `ProcessStartKey`. The standard process creation telemetry exposed through Microsoft Defender for Endpoint's `DeviceProcessEvents`, Sysmon Event ID 1 and Windows Security Event ID 4688 does not include the process environment variables. The script publishes events into the same Azure Monitor Agent (AMA) pipeline that Codex publishes OpenTelemetry events
 * The [Sentinel Prompt-to-Process attribution.kql](<Sentinel Prompt-to-Process attribution.kql>) KQL query for Sentinel that matches a. Codex OpenTelemetry, b. the PowerShell events with `CODEX_TOOL_CALL_ID`, `CODEX_THREAD_ID` & `ProcessStartKey` and c. Defender `DeviceProcessEvents` with entire process trees and `ProcessStartKey`
 * Sample [prompt-to-process attribution test results.csv](<prompt-to-process attribution test results.csv>)
+
+## Upstream feature request
+
+Based on the findings of this research, I submitted a feature request to the OpenAI Codex project proposing native support for process identity in OpenTelemetry.
+
+[OpenAI Codex #69612 — Expose the native PID and Windows process start key for shell tool calls in OpenTelemetry](https://github.com/openai/codex/issues/69612)
+
+The proposal recommends enriching the existing `codex.process.spawn` span with two additional attributes:
+
+- Native operating system process ID.
+- Windows process start key.
+
+Native support could eliminate the need for the external PowerShell collector demonstrated in this project and simplify integration with endpoint security and SIEM platforms.
